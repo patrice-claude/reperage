@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2313211a'/%3E%3Cpath d='M9 7h14l-3 18H7z' fill='none' stroke='%2362c897' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23ff7ab0'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#17211c" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Repérage">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0BAMAAADP4xsBAAAAJFBMVEViyJf/erBUrIJIk29zaWo4bFMvX0glRzYiOy8dOiwXKyETIRo1OkZyAAAC9UlEQVR42u2bMYsUQRCFa6Z38kX/wCio6YCoqT/hVMxXxNxYMVcEE3MxVgNjRbjYQ5g/4DGZgSgNRnJur8GdOz3rdL26rh32gprk2C3et7Vvp952990VH2mqqyRDG9rQhja0oQ1taEMb2tCGNrShd4Ke8eUPHV8/fycX/e05au3XItOQF/Bdv8v12kN0yESvusnQS9UdxneN0cVO0DNkZHUvWf7zishloldE5K4my78VhgReG4iozkR7XtsS0TwTDbR+uq5J0TWY806B7rAhzdkzBGg7Xl6C4Cv58Coy0UC7IkXX2LBCgc6PARYdsCHu7BlCquBj0T95LZhVFt3CicnuWjfnEE3TGKILvl0Zogs+rgiCD825IjQDes8z6ZyHNy3R9dvyOWcNiR8cPWqJ6PPj7RgSa5dPhj8FwYe6/ld+u+7+/TYMibTf2/UzB14YfBw6Cr5P0X2zL5xzDt1rj9ro6QNh8CH0sfbr4HbvZHPOof0guGnz0VYMWQ7RX2TBh7quR/aGQW/IWvtjdDeJgg8YclzdH/nOxHPOoNPB14mCj6kG3QKHEytXfKhrxYoPde2mMURwEFIrDBnX1qI5Z9D9iu/mRqURBR+D7rUbzTnZnDNoP8KKJBpDem011jUMPtD1iXZvUNhTGxJdg4Mc18iCjzekHFtiVcI5T6Pj4CsWUeGhNLxKUfBd6T+wG3PhnKfRg+Ar1mfJ7hapDRlqqxO2uysPr1IYfNfuExG5B404+NCpe39denroz9WnCL40+n/txdPs7DhDdGd8LBqEpld0rdzqoq4VW100rE3+VldnCArNMk8rmPOkXHnGx6ED3vjldq1e8fFdq1Z8vGGqFR9vSK1Z8fGG6OY8idYHXxKtD74k2k9niD742JtPF3ycIaUu+FhDdHOe+kZfElF4plvjzpiJOVTNeeq1db/VZdEBox1N9pcWFzLRglecZ6IrjF5k3iHFy9dAeLmGn7P9o4WhDW1oQxva0IY2tKENbWhDG3o36L9w6cqJ0zh/OQAAAABJRU5ErkJggg==">
+<title>Repérage de terrain</title>
+<meta name="claude:search" content="Outil de repérage GPS pour téléphone. Il affiche la position avec sa marge d'erreur, un plan du lot à l'échelle sans fond de carte, puis la distance et la direction vers un coin ou vers la ligne la plus proche. On y saisit des points en coordonnées MTM (SCOPQ), en latitude et longitude ou par distance et direction, on enregistre des points moyennés et on exporte en GPX ou en CSV. Aussi appelé GPS de terrain, navigateur de points ou aide au piquetage.">
+<style>
+:root{/* un écran : bandeau de précision, plan qui prend la place, carte de guidage, onglets en bas */
+--papier:#eef1ec;--carte:#fff;--encre:#13211a;--doux:#52625a;--filet:#c9d2ca;--ruban:#c2185b;--lot:#1d6b47;--bon:#1a7a44;--moyen:#9a5f00;--faible:#b93221;
+--corps:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--chiffres:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--papier:#0e1512;--carte:#17211c;--encre:#e8efe9;--doux:#9db0a5;--filet:#2b3932;--ruban:#ff7ab0;--lot:#62c897;--bon:#55cf8b;--moyen:#f0b453;--faible:#ff8370;color-scheme:dark}}
+:root[data-theme="dark"]{--papier:#0e1512;--carte:#17211c;--encre:#e8efe9;--doux:#9db0a5;--filet:#2b3932;--ruban:#ff7ab0;--lot:#62c897;--bon:#55cf8b;--moyen:#f0b453;--faible:#ff8370;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;display:flex;flex-direction:column;background:var(--papier);color:var(--encre);font:16px/1.4 var(--corps);-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ruban);outline-offset:2px}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+main{flex:1;min-height:0;display:flex;flex-direction:column}
+.vue{flex:1;min-height:0;display:flex;flex-direction:column;overflow-y:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<h1 class="sr">Repérage de terrain</h1>
+
+<main>
+
+<style>
+.avis{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:8px 16px 8px 8px;background:var(--carte);border-bottom:1px solid var(--filet);border-left:8px solid var(--ruban);font-size:14px}
+.avis p{flex:1 1 200px;margin:0}
+.precision{display:flex;align-items:center;gap:14px;padding:10px 16px 10px 8px;border-left:8px solid var(--doux);background:var(--carte);border-bottom:1px solid var(--filet)}
+.precision[data-q="bon"]{border-left-color:var(--bon)}
+.precision[data-q="moyen"]{border-left-color:var(--moyen)}
+.precision[data-q="faible"]{border-left-color:var(--faible)}
+.p-valeur{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1;white-space:nowrap}
+.p-texte{display:flex;flex-direction:column;gap:2px;min-width:0}
+.p-texte strong{font-size:15px}
+.pastille{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--doux)}
+.pastille::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:var(--doux)}
+.pastille[data-e="actif"]::before{background:var(--bon)}
+.pastille[data-e="simulation"]::before{background:var(--ruban)}
+.pastille[data-e="perdu"]::before,.pastille[data-e="refus"]::before{background:var(--faible)}
+.plan-zone{position:relative;flex:1 0 240px;background:var(--papier)}
+#plan{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.plan-outils{position:absolute;top:10px;right:10px;display:flex;flex-direction:column;gap:6px}
+.plan-modes{position:absolute;left:10px;bottom:10px;display:flex;gap:6px}
+.rond{width:44px;height:44px;border-radius:10px;border:1px solid var(--filet);background:var(--carte);font-size:22px;line-height:1}
+.mode{min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--filet);background:var(--carte);font-size:14px}
+.mode[aria-pressed="true"]{border-color:var(--encre);font-weight:650}
+.guidage{display:flex;flex-direction:column;gap:8px;padding:12px 16px;background:var(--carte);border-top:1px solid var(--filet)}
+.g-ligne{display:flex;align-items:center;gap:10px}
+.g-ligne label{font-size:13px;color:var(--doux)}
+.g-ligne select{flex:1;min-width:0;min-height:44px;padding:0 10px;border:1px solid var(--filet);border-radius:10px;background:var(--papier)}
+.g-lecture{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px}
+.g-dist{font-size:44px;font-weight:750;line-height:1;font-variant-numeric:tabular-nums;color:var(--ruban)}
+.g-cap{font-size:18px;font-weight:600}
+.g-note{margin:0;font-size:14px;color:var(--doux)}
+.g-note.alerte{color:var(--encre);font-weight:650}
+.mesure{display:flex;flex-direction:column;gap:10px;padding:0 16px 12px;background:var(--carte)}
+.mesure p{margin:0;font-size:14px}
+.mesure progress{width:100%;height:10px;accent-color:var(--ruban)}
+.details{padding:0 16px;background:var(--carte);border-top:1px solid var(--filet)}
+.details summary{padding:14px 0;font-size:15px;cursor:pointer}
+.coords{display:flex;flex-direction:column;gap:6px;margin:0 0 14px}
+.coords div{display:flex;justify-content:space-between;gap:12px;font-size:14px}
+.coords dt{color:var(--doux)}
+.coords dd{margin:0;font-family:var(--chiffres);text-align:right;overflow-wrap:anywhere}
+</style>
+<section class="vue" id="vue-terrain">
+  <div class="avis" id="avis" hidden>
+    <p id="avis-texte"></p>
+    <div class="rangee">
+      <button type="button" class="second" id="b-reessayer" hidden>Réessayer</button>
+      <button type="button" class="second" id="b-sim" hidden>Essayer en simulation</button>
+      <button type="button" class="second" id="b-arreter-sim" hidden>Arrêter la simulation</button>
+    </div>
+  </div>
+  <div class="precision" id="precision" data-q="">
+    <div class="p-valeur" id="p-valeur">—</div>
+    <div class="p-texte"><strong id="p-qualite">En attente d’une position</strong><span class="pastille" id="etat" data-e="attente">Recherche du signal</span></div>
+  </div>
+  <div class="plan-zone" id="plan-zone">
+    <canvas id="plan" role="img" aria-label="Plan du lot et de ta position, nord en haut"></canvas>
+    <div class="plan-outils">
+      <button type="button" class="rond" id="b-plus" aria-label="Agrandir le plan">+</button>
+      <button type="button" class="rond" id="b-moins" aria-label="Réduire le plan">−</button>
+    </div>
+    <div class="plan-modes">
+      <button type="button" class="mode" id="b-suivre" aria-pressed="false">Me suivre</button>
+      <button type="button" class="mode" id="b-tout" aria-pressed="true">Tout voir</button>
+    </div>
+  </div>
+  <div class="guidage">
+    <div class="g-ligne"><label for="cible">Cible</label><select id="cible"></select></div>
+    <div class="g-lecture" id="g-lecture" hidden><span class="g-dist" id="g-dist">—</span><span class="g-cap" id="g-cap"></span></div>
+    <p class="g-note" id="g-virage"></p>
+    <p class="g-note" id="g-ecart"></p>
+    <p class="g-note" id="g-etat"></p>
+  </div>
+  <div class="mesure">
+    <button type="button" class="gros" id="b-mesurer" disabled>Enregistrer ce point</button>
+    <div id="m-cours" class="groupe" hidden>
+      <p id="m-texte"></p>
+      <progress id="m-barre" max="100" value="0"></progress>
+      <div class="rangee">
+        <button type="button" class="second" id="b-terminer">Terminer maintenant</button>
+        <button type="button" class="second" id="b-annuler-m">Annuler</button>
+      </div>
+    </div>
+    <div id="m-fin" class="groupe" hidden>
+      <p id="m-resultat"></p>
+      <p class="aide">La moyenne calme les sautillements. Elle ne corrige pas une erreur constante, comme celle causée par les arbres.</p>
+      <div class="champ"><label for="m-nom">Nom du point</label><input id="m-nom" type="text" autocomplete="off" maxlength="40"></div>
+      <label class="coche"><input type="checkbox" id="m-coin"> Coin du lot (fait partie du contour)</label>
+      <div class="rangee">
+        <button type="button" class="gros" id="b-garder">Garder ce point</button>
+        <button type="button" class="second" id="b-jeter">Jeter</button>
+      </div>
+    </div>
+  </div>
+  <details class="details" id="details">
+    <summary>Coordonnées de ma position</summary>
+    <dl class="coords">
+      <div><dt>Latitude</dt><dd id="d-lat">—</dd></div>
+      <div><dt>Longitude</dt><dd id="d-lon">—</dd></div>
+      <div><dt id="d-fus">MTM</dt><dd id="d-mtm">—</dd></div>
+      <div><dt>Altitude</dt><dd id="d-alt">—</dd></div>
+      <div><dt>Dernière lecture</dt><dd id="d-age">—</dd></div>
+      <div><dt>Référence</dt><dd id="d-ref">—</dd></div>
+    </dl>
+  </details>
+</section>
+
+<style>
+.page{gap:12px;padding:16px 16px 28px}
+.page h2{margin:14px 0 2px;font-size:18px;text-wrap:balance}
+.page h2:first-child{margin-top:0}
+.aide{margin:0;max-width:65ch;font-size:14px;color:var(--doux)}
+.formulaire{display:flex;flex-direction:column;gap:12px;padding:14px;border:1px solid var(--filet);border-radius:14px;background:var(--carte)}
+.groupe{display:flex;flex-direction:column;gap:12px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.champ{display:flex;flex-direction:column;gap:4px;min-width:0}
+.champ label{font-size:13px;color:var(--doux)}
+.champ input,.champ select,.champ textarea{width:100%;min-height:46px;padding:8px 10px;border:1px solid var(--filet);border-radius:10px;background:var(--papier)}
+.champ textarea{min-height:110px;font:13px/1.4 var(--chiffres);resize:vertical}
+.coche{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px}
+.coche input{flex:none;width:22px;height:22px;accent-color:var(--ruban)}
+.lecture{margin:0;min-height:1.4em;font-size:14px;color:var(--doux)}
+.lecture.erreur{color:var(--faible);font-weight:650}
+.gros{min-height:52px;padding:0 18px;border:0;border-radius:12px;background:var(--encre);color:var(--papier);font-size:17px;font-weight:650}
+.gros:disabled{opacity:.45;cursor:default}
+.second{min-height:46px;padding:0 14px;border:1px solid var(--filet);border-radius:12px;background:var(--carte);font-size:15px}
+.rangee{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.liste{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none}
+.liste li{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border:1px solid var(--filet);border-radius:14px;background:var(--carte)}
+.l-tete{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.l-tete strong{font-size:17px;overflow-wrap:anywhere}
+.etiq{padding:2px 8px;border:1px solid var(--filet);border-radius:999px;font-size:12px;color:var(--doux)}
+.etiq.coin{border-color:var(--lot);color:var(--lot)}
+.l-coord{font:13px/1.5 var(--chiffres);color:var(--doux);overflow-wrap:anywhere}
+.l-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.l-actions button{min-height:40px;padding:0 12px;border:1px solid var(--filet);border-radius:10px;background:var(--papier);font-size:14px}
+.l-actions button[data-a="viser"]{border-color:var(--ruban);color:var(--ruban);font-weight:650}
+.cotes{margin:0;padding:0;list-style:none;border:1px solid var(--filet);border-radius:14px;background:var(--carte)}
+.cotes li{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:10px 14px;border-bottom:1px solid var(--filet);font-size:15px}
+.cotes li:last-child{border-bottom:0}
+.num{font-variant-numeric:tabular-nums;text-align:right}
+.cotes .gis{grid-column:1/-1;font-size:13px;color:var(--doux)}
+.choix{display:flex;flex-direction:column;gap:8px}
+.choix label{display:grid;grid-template-columns:22px 1fr;gap:4px 10px;align-items:start;padding:12px 14px;border:1px solid var(--filet);border-radius:14px;background:var(--carte)}
+.choix input{width:22px;height:22px;margin:0;accent-color:var(--ruban)}
+.choix b{font-weight:650}
+.choix span{grid-column:2;font-size:14px;color:var(--doux)}
+.savoir{display:flex;flex-direction:column;gap:8px;max-width:65ch;margin:0;padding-left:20px;font-size:15px}
+</style>
+<section class="vue page" id="vue-points" hidden>
+  <h2>Ajouter un point</h2>
+  <form id="f-point" class="formulaire" novalidate>
+    <div class="champ"><label for="p-methode">Je connais</label>
+      <select id="p-methode">
+        <option value="mtm">X et Y en MTM (SCOPQ)</option>
+        <option value="ll">La latitude et la longitude</option>
+        <option value="polaire">La distance et la direction depuis un point</option>
+      </select>
+    </div>
+    <div class="groupe" id="g-mtm">
+      <div class="duo">
+        <div class="champ"><label for="p-x">X (est), en mètres</label><input id="p-x" type="text" inputmode="decimal" autocomplete="off" placeholder="377 053,86"></div>
+        <div class="champ"><label for="p-y">Y (nord), en mètres</label><input id="p-y" type="text" inputmode="decimal" autocomplete="off" placeholder="5 077 103,39"></div>
+      </div>
+      <div class="champ"><label for="p-fuseau">Fuseau MTM du plan</label><select id="p-fuseau"></select></div>
+    </div>
+    <div class="groupe" id="g-ll" hidden>
+      <div class="duo">
+        <div class="champ"><label for="p-lat">Latitude</label><input id="p-lat" type="text" autocomplete="off" placeholder="45,8312345"></div>
+        <div class="champ"><label for="p-lon">Longitude</label><input id="p-lon" type="text" autocomplete="off" placeholder="72,5712345"></div>
+      </div>
+      <label class="coche"><input type="checkbox" id="p-wgs"> Ces valeurs viennent d’une carte en ligne ou d’un GPS (WGS84)</label>
+      <p class="aide">Sans cette case, les valeurs sont prises en NAD83 (SCRS), le système en vigueur au Québec. L’écart entre les deux est d’environ 1,4 m.</p>
+    </div>
+    <div class="groupe" id="g-polaire" hidden>
+      <div class="champ"><label for="p-dep">Point de départ</label><select id="p-dep"></select></div>
+      <div class="duo">
+        <div class="champ"><label for="p-dist">Distance, en mètres</label><input id="p-dist" type="text" inputmode="decimal" autocomplete="off" placeholder="152,40"></div>
+        <div class="champ"><label for="p-dir">Direction, en degrés</label><input id="p-dir" type="text" autocomplete="off" placeholder="123 30 00"></div>
+      </div>
+      <div class="champ"><label for="p-ref">La direction est mesurée depuis</label>
+        <select id="p-ref">
+          <option value="grille">Le nord du quadrillage SCOPQ (gisement d’un plan)</option>
+          <option value="vrai">Le nord géographique</option>
+        </select>
+      </div>
+    </div>
+    <div class="champ"><label for="p-nom">Nom du point</label><input id="p-nom" type="text" autocomplete="off" maxlength="40" placeholder="C1"></div>
+    <label class="coche"><input type="checkbox" id="p-coin" checked> Coin du lot (fait partie du contour)</label>
+    <p class="lecture" id="p-lecture"></p>
+    <button type="submit" class="gros">Ajouter le point</button>
+  </form>
+
+  <h2>Mes points</h2>
+  <p class="aide" id="l-vide">Aucun point pour l’instant. Les coins du lot se relient dans l’ordre de la liste pour tracer le contour.</p>
+  <ol class="liste" id="liste"></ol>
+
+  <div class="groupe" id="contour" hidden>
+    <h2>Contour du lot</h2>
+    <p class="aide">Compare ces longueurs et ces gisements avec ceux de ton plan : un écart signale une erreur de saisie ou d’ordre.</p>
+    <ul class="cotes" id="cotes"></ul>
+    <p class="aide" id="c-somme"></p>
+  </div>
+
+  <h2>Exporter</h2>
+  <p class="aide">Le CSV donne les coordonnées en NAD83 et en MTM. Le GPX est en WGS84, pour un GPS portatif ou une carte en ligne.</p>
+  <div class="rangee">
+    <button type="button" class="second" id="b-csv">Liste en CSV</button>
+    <button type="button" class="second" id="b-gpx">Fichier GPX</button>
+  </div>
+  <div class="groupe" id="sortie-zone" hidden>
+    <div class="champ"><label for="sortie" id="sortie-titre">Contenu</label><textarea id="sortie" readonly></textarea></div>
+    <div class="rangee">
+      <button type="button" class="second" id="b-copier">Copier</button>
+      <button type="button" class="second" id="b-telecharger">Télécharger</button>
+      <span class="lecture" id="sortie-note"></span>
+    </div>
+  </div>
+</section>
+
+<section class="vue page" id="vue-reglages" hidden>
+  <h2>Type de récepteur</h2>
+  <div class="choix" role="radiogroup" aria-label="Type de récepteur">
+    <label><input type="radio" name="recepteur" id="r-gps" value="gps"><b>Téléphone seul ou GPS autonome</b><span>La position arrive en WGS84. L’application la ramène au NAD83 (SCRS), le système en vigueur au Québec. Le décalage est d’environ 1,4 m.</span></label>
+    <label><input type="radio" name="recepteur" id="r-rtk" value="rtk"><b>Récepteur RTK sur une base canadienne</b><span>La position arrive déjà en NAD83 (SCRS). Aucun décalage n’est appliqué.</span></label>
+  </div>
+
+  <h2>Mesures</h2>
+  <div class="champ"><label for="r-fuseau">Fuseau MTM affiché</label><select id="r-fuseau"></select></div>
+  <div class="champ"><label for="r-duree">Durée de la moyenne pour enregistrer un point</label>
+    <select id="r-duree">
+      <option value="30">30 secondes</option>
+      <option value="60">1 minute</option>
+      <option value="180">3 minutes</option>
+      <option value="300">5 minutes</option>
+    </select>
+  </div>
+  <label class="coche"><input type="checkbox" id="r-trajet"> Tracer mon trajet sur le plan</label>
+  <div class="rangee"><button type="button" class="second" id="b-effacer-trajet">Effacer le trajet</button><span class="lecture" id="trajet-note"></span></div>
+  <label class="coche"><input type="checkbox" id="r-ecran"> Garder l’écran allumé</label>
+  <p class="lecture" id="ecran-note"></p>
+
+  <h2>Simulation</h2>
+  <label class="coche"><input type="checkbox" id="r-sim"> Remplacer le GPS par une position fictive</label>
+  <p class="aide">Pour essayer l’outil à la maison. La position simulée marche vers la cible choisie, avec la précision du type de récepteur sélectionné.</p>
+
+  <h2>Sauvegarde</h2>
+  <p class="aide">Les points sont gardés dans cet appareil seulement. Copie la sauvegarde dans tes notes pour ne pas les perdre.</p>
+  <div class="champ"><label for="s-texte">Texte de sauvegarde</label><textarea id="s-texte" spellcheck="false"></textarea></div>
+  <div class="rangee">
+    <button type="button" class="second" id="b-sauvegarde">Préparer la sauvegarde</button>
+    <button type="button" class="second" id="b-copier-s">Copier</button>
+    <button type="button" class="second" id="b-restaurer">Restaurer ce texte</button>
+  </div>
+  <p class="lecture" id="s-note"></p>
+  <div class="rangee"><button type="button" class="second" id="b-tout-effacer">Tout effacer</button></div>
+
+  <h2>À savoir</h2>
+  <ul class="savoir">
+    <li>La marge affichée vient du récepteur. Sous les arbres ou près d’un bâtiment, l’erreur réelle peut la dépasser.</li>
+    <li>Un téléphone seul se place à quelques mètres près. Pour le mètre ou mieux, il faut relier un récepteur de précision (RTK) au téléphone.</li>
+    <li>Le cadastre est un dessin des lots : il ne dit pas où passent exactement les limites sur le terrain. Pour qu’une limite soit reconnue, il faut un bornage par un arpenteur-géomètre.</li>
+    <li>La page n’envoie rien sur Internet. Tes points restent dans cet appareil.</li>
+  </ul>
+  <div class="rangee"><button type="button" class="second" id="b-recharger">Recharger l’application</button><span class="lecture">Version 1.0 du 17 décembre 2026</span></div>
+</section>
+
+</main>
+
+<style>
+.onglets{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--filet);background:var(--carte)}
+.onglets button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:58px;border:0;border-top:3px solid transparent;background:none;font-size:13px;color:var(--doux)}
+.onglets button[aria-current="page"]{border-top-color:var(--ruban);color:var(--encre);font-weight:650}
+.onglets svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<nav class="onglets" aria-label="Sections">
+  <button type="button" data-vue="terrain" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg>Terrain</button>
+  <button type="button" data-vue="points"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.6-6-10.2a6 6 0 0 1 12 0C18 15.4 12 21 12 21z"/><circle cx="12" cy="10.6" r="2.1"/></svg>Points</button>
+  <button type="button" data-vue="reglages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Réglages</button>
+</nav>
+
+<script>
+/*GEO-DEBUT*/
+const GEO = (() => {
+  // Ellipsoïde GRS80, projection MTM du Québec (SCOPQ), lien WGS84 (ITRF2020) vers NAD83 (SCRS).
+  const A = 6378137, F = 1 / 298.257222101, E2 = F * (2 - F), E = Math.sqrt(E2);
+  const RAD = Math.PI / 180, DEG = 180 / Math.PI;
+  const K0 = 0.9999, FE = 304800;
+  const n = F / (2 - F), n2 = n * n, n3 = n2 * n, n4 = n3 * n;
+  const AR = A / (1 + n) * (1 + n2 / 4 + n4 / 64);
+  const AL = [n / 2 - 2 * n2 / 3 + 5 * n3 / 16 + 41 * n4 / 180, 13 * n2 / 48 - 3 * n3 / 5 + 557 * n4 / 1440, 61 * n3 / 240 - 103 * n4 / 140, 49561 * n4 / 161280];
+  const BE = [n / 2 - 2 * n2 / 3 + 37 * n3 / 96 - n4 / 360, n2 / 48 + n3 / 15 - 437 * n4 / 1440, 17 * n3 / 480 - 37 * n4 / 840, 4397 * n4 / 161280];
+
+  const meridien = fuseau => -(49.5 + 3 * fuseau);
+  const fuseauPour = lon => Math.min(10, Math.max(2, Math.round((-lon - 49.5) / 3)));
+
+  function versMTM(lat, lon, fuseau) {
+    const phi = lat * RAD, lam = (lon - meridien(fuseau)) * RAD, s = Math.sin(phi);
+    const t = Math.sinh(Math.atanh(s) - E * Math.atanh(E * s));
+    const xi0 = Math.atan2(t, Math.cos(lam)), eta0 = Math.atanh(Math.sin(lam) / Math.sqrt(1 + t * t));
+    let xi = xi0, eta = eta0;
+    for (let j = 0; j < 4; j++) {
+      xi += AL[j] * Math.sin(2 * (j + 1) * xi0) * Math.cosh(2 * (j + 1) * eta0);
+      eta += AL[j] * Math.cos(2 * (j + 1) * xi0) * Math.sinh(2 * (j + 1) * eta0);
+    }
+    return { x: FE + K0 * AR * eta, y: K0 * AR * xi };
+  }
+
+  function deMTM(x, y, fuseau) {
+    const xi = y / (K0 * AR), eta = (x - FE) / (K0 * AR);
+    let xi0 = xi, eta0 = eta;
+    for (let j = 0; j < 4; j++) {
+      xi0 -= BE[j] * Math.sin(2 * (j + 1) * xi) * Math.cosh(2 * (j + 1) * eta);
+      eta0 -= BE[j] * Math.cos(2 * (j + 1) * xi) * Math.sinh(2 * (j + 1) * eta);
+    }
+    const chi = Math.asin(Math.sin(xi0) / Math.cosh(eta0));
+    let phi = chi;
+    for (let i = 0; i < 8; i++) {
+      const es = E * Math.sin(phi);
+      phi = 2 * Math.atan(Math.tan(Math.PI / 4 + chi / 2) * Math.pow((1 + es) / (1 - es), E / 2)) - Math.PI / 2;
+    }
+    return { lat: phi * DEG, lon: meridien(fuseau) + Math.atan2(Math.sinh(eta0), Math.cos(xi0)) * DEG };
+  }
+
+  function rayons(lat) {
+    const s = Math.sin(lat * RAD), w = Math.sqrt(1 - E2 * s * s);
+    return { M: A * (1 - E2) / (w * w * w), N: A / w };
+  }
+
+  // Facteur d'échelle du quadrillage en un point (distance sur le plan / distance au sol).
+  function echelle(lat, x) {
+    const r = rayons(lat), d = (x - FE) / K0;
+    return K0 * (1 + d * d / (2 * r.M * r.N));
+  }
+
+  // Passage WGS84 (aligné sur l'ITRF2020) vers NAD83 (SCRS) : paramètres de RNCan (EPSG, convention « position vector »).
+  const H = {
+    t0: 2010,
+    T: [1.0039, -1.90961, -0.54117], dT: [0.00079, -0.0007, -0.00124],
+    R: [-0.02678138, 0.00042027, -0.01093206], dR: [-6.667e-05, 0.00075744, 5.133e-05],
+    s: -5.109e-05, ds: -7.201e-05
+  };
+  function parametres(epoque) {
+    const dt = epoque - H.t0, AS = RAD / 3600;
+    return { T: H.T.map((v, i) => v + H.dT[i] * dt), R: H.R.map((v, i) => (v + H.dR[i] * dt) * AS), k: 1 + (H.s + H.ds * dt) * 1e-6 };
+  }
+  function versXYZ(lat, lon, h) {
+    const p = lat * RAD, l = lon * RAD, s = Math.sin(p), c = Math.cos(p), N = A / Math.sqrt(1 - E2 * s * s);
+    return [(N + h) * c * Math.cos(l), (N + h) * c * Math.sin(l), (N * (1 - E2) + h) * s];
+  }
+  function deXYZ(X, Y, Z) {
+    const l = Math.atan2(Y, X), p = Math.hypot(X, Y);
+    let phi = Math.atan2(Z, p * (1 - E2)), h = 0;
+    for (let i = 0; i < 8; i++) {
+      const s = Math.sin(phi), N = A / Math.sqrt(1 - E2 * s * s);
+      h = p / Math.cos(phi) - N;
+      phi = Math.atan2(Z, p * (1 - E2 * N / (N + h)));
+    }
+    return { lat: phi * DEG, lon: l * DEG, h };
+  }
+  function gpsVersNad83(lat, lon, h, epoque) {
+    const q = parametres(epoque), [X, Y, Z] = versXYZ(lat, lon, h || 0), [rx, ry, rz] = q.R;
+    return deXYZ(q.T[0] + q.k * (X - rz * Y + ry * Z), q.T[1] + q.k * (rz * X + Y - rx * Z), q.T[2] + q.k * (-ry * X + rx * Y + Z));
+  }
+  function nad83VersGps(lat, lon, h, epoque) {
+    const q = parametres(epoque), [X, Y, Z] = versXYZ(lat, lon, h || 0), [rx, ry, rz] = q.R;
+    const a = (X - q.T[0]) / q.k, b = (Y - q.T[1]) / q.k, c = (Z - q.T[2]) / q.k;
+    return deXYZ(a + rz * b - ry * c, -rz * a + b + rx * c, ry * a - rx * b + c);
+  }
+  function epoque(d) {
+    const a = d.getUTCFullYear(), t0 = Date.UTC(a, 0, 1), t1 = Date.UTC(a + 1, 0, 1);
+    return a + (d.getTime() - t0) / (t1 - t0);
+  }
+
+  // Plan local en mètres autour d'une origine o (est, nord), par la latitude moyenne.
+  function versPlan(lat, lon, o) {
+    const lm = (lat + o.lat) / 2, r = rayons(lm);
+    return { e: (lon - o.lon) * RAD * r.N * Math.cos(lm * RAD), n: (lat - o.lat) * RAD * r.M };
+  }
+  function dePlan(e, n, o) {
+    let lat = o.lat + n / rayons(o.lat).M * DEG;
+    for (let i = 0; i < 3; i++) lat = o.lat + n / rayons((lat + o.lat) / 2).M * DEG;
+    const lm = (lat + o.lat) / 2;
+    return { lat, lon: o.lon + e / (rayons(lm).N * Math.cos(lm * RAD)) * DEG };
+  }
+  // Écart entre le cap moyen d'une ligne et son cap au départ (demi-convergence des méridiens), en degrés.
+  const demiConv = (a, b) => (b.lon - a.lon) * Math.sin((a.lat + b.lat) / 2 * RAD) / 2;
+  function distCap(a, b) {
+    const v = versPlan(b.lat, b.lon, a);
+    return { d: Math.hypot(v.e, v.n), cap: (Math.atan2(v.e, v.n) * DEG - demiConv(a, b) + 720) % 360 };
+  }
+  function versSegment(p, a, b) {
+    const ue = b.e - a.e, un = b.n - a.n, l2 = ue * ue + un * un;
+    let t = l2 > 0 ? ((p.e - a.e) * ue + (p.n - a.n) * un) / l2 : 0;
+    t = Math.max(0, Math.min(1, t));
+    const q = { e: a.e + t * ue, n: a.n + t * un };
+    return { d: Math.hypot(p.e - q.e, p.n - q.n), t, q };
+  }
+  function dedans(p, poly) {
+    let c = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const a = poly[i], b = poly[j];
+      if ((a.n > p.n) !== (b.n > p.n) && p.e < (b.e - a.e) * (p.n - a.n) / (b.n - a.n) + a.e) c = !c;
+    }
+    return c;
+  }
+  function aire(poly) {
+    let s = 0;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) s += (poly[j].e + poly[i].e) * (poly[j].n - poly[i].n);
+    return Math.abs(s) / 2;
+  }
+  // Point à une distance et une direction d'un point de départ.
+  function pointPolaire(dep, dist, angle, ref, fuseau) {
+    const g = angle * RAD;
+    if (ref === 'grille') {
+      const m = versMTM(dep.lat, dep.lon, fuseau), k = echelle(dep.lat, m.x);
+      return deMTM(m.x + dist * k * Math.sin(g), m.y + dist * k * Math.cos(g), fuseau);
+    }
+    let q = dePlan(dist * Math.sin(g), dist * Math.cos(g), dep);
+    for (let i = 0; i < 2; i++) { const gm = (angle + demiConv(dep, q)) * RAD; q = dePlan(dist * Math.sin(gm), dist * Math.cos(gm), dep); }
+    return q;
+  }
+
+  function lireNombre(s) {
+    if (typeof s !== 'string') return NaN;
+    let t = s.trim().replace(/[\s  ]/g, '').replace(/−/g, '-');
+    if (!t) return NaN;
+    const iv = t.lastIndexOf(','), ip = t.lastIndexOf('.');
+    if (iv >= 0 && ip >= 0) t = iv > ip ? t.replace(/\./g, '').replace(',', '.') : t.replace(/,/g, '');
+    else if (iv >= 0) t = t.replace(',', '.');
+    return /^[-+]?(\d+\.?\d*|\.\d+)$/.test(t) ? parseFloat(t) : NaN;
+  }
+  // Angle en degrés décimaux ou en degrés, minutes, secondes, avec N, S, E, O ou W facultatif.
+  function lireAngle(s) {
+    if (typeof s !== 'string') return NaN;
+    let t = s.trim().toUpperCase().replace(/[  ]/g, ' ').replace(/−/g, '-');
+    if (!t) return NaN;
+    let signe = 1;
+    const h = (t.match(/[NSEOW]$/) || t.match(/^[NSEOW]/) || [''])[0];
+    if (h) { if ('SOW'.includes(h)) signe = -1; t = t.replace(/^[NSEOW]|[NSEOW]$/g, '').trim(); }
+    if (t[0] === '-') { signe = -1; t = t.slice(1); } else if (t[0] === '+') t = t.slice(1);
+    const m = t.replace(/,/g, '.').split(/[^0-9.]+/).filter(Boolean);
+    if (!m.length || m.length > 3) return NaN;
+    for (let i = 0; i < m.length; i++) if (!/^(\d+\.?\d*|\.\d+)$/.test(m[i]) || (i < m.length - 1 && m[i].includes('.'))) return NaN;
+    const v = m.map(Number), mn = v[1] || 0, sc = v[2] || 0;
+    if (mn >= 60 || sc >= 60) return NaN;
+    return signe * (v[0] + mn / 60 + sc / 3600);
+  }
+
+  return { meridien, fuseauPour, versMTM, deMTM, echelle, gpsVersNad83, nad83VersGps, epoque, versPlan, dePlan, distCap, versSegment, dedans, aire, pointPolaire, lireNombre, lireAngle };
+})();
+/*GEO-FIN*/
+
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const RAD = Math.PI / 180, DEG = 180 / Math.PI;
+const dansClaude = !!window.claude || (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
+const CLE = 'reperage-terrain-v1';
+const ROSE = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSO', 'SO', 'OSO', 'O', 'ONO', 'NO', 'NNO'];
+const ETATS = { attente: 'Recherche du signal', actif: 'GPS actif', simulation: 'Simulation', perdu: 'Signal perdu', refus: 'Position refusée', indispo: 'Sans position' };
+const CHAMPS = ['p-methode', 'p-x', 'p-y', 'p-fuseau', 'p-lat', 'p-lon', 'p-wgs', 'p-dep', 'p-dist', 'p-dir', 'p-ref', 'p-nom', 'p-coin'];
+
+const defaut = () => ({ v: 1, points: [], cible: 'ligne', reglages: { recepteur: 'gps', fuseau: 'auto', duree: 60, ecran: false, trajet: true, simulation: false }, trajet: [], vue: 'terrain', brouillon: {}, seq: 1 });
+let S = defaut();
+// État de travail, jamais enregistré.
+const R = { fix: null, flou: false, etat: 'attente', hist: [], cap: null, G: null, moy: null, sim: null, origine: null, plan: { mode: 'tout', cx: 0, cy: 0, ech: 2 }, geo: null, veille: null, verrou: null };
+
+/* ---------- Outils ---------- */
+const nf = (v, d) => v.toLocaleString('fr-CA', { minimumFractionDigits: d, maximumFractionDigits: d });
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const rose = cap => ROSE[Math.round(cap / 22.5) % 16];
+function fDist(m) {
+  if (m == null || !isFinite(m)) return '—';
+  if (m < 0.995) return nf(m * 100, 0) + ' cm';
+  if (m < 1000) return nf(m, 1) + ' m';
+  return nf(m / 1000, 2) + ' km';
+}
+const fLat = v => nf(Math.abs(v), 8) + '° ' + (v >= 0 ? 'N' : 'S');
+const fLon = v => nf(Math.abs(v), 8) + '° ' + (v < 0 ? 'O' : 'E');
+function fDMS(g) {
+  let s = Math.round(g * 3600) % 1296000;
+  const d = Math.floor(s / 3600); s -= d * 3600;
+  const m = Math.floor(s / 60); s -= m * 60;
+  return d + '° ' + String(m).padStart(2, '0') + '′ ' + String(s).padStart(2, '0') + '″';
+}
+function el(tag, props, ...enfants) {
+  const n = document.createElement(tag);
+  if (props) for (const k in props) {
+    if (k === 'class') n.className = props[k];
+    else if (k === 'text') n.textContent = props[k];
+    else if (k.startsWith('data-')) n.setAttribute(k, props[k]);
+    else n[k] = props[k];
+  }
+  for (const c of enfants) if (c != null) n.append(c);
+  return n;
+}
+function gauss() { let u = 0; while (!u) u = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * Math.random()); }
+const lectures = n => n + (n > 1 ? ' lectures' : ' lecture');
+const nouvelId = () => 'p' + Date.now().toString(36) + (S.seq++);
+const fuseau = lon => S.reglages.fuseau === 'auto' ? GEO.fuseauPour(lon) : +S.reglages.fuseau;
+const points = () => R.sim ? S.points.concat(R.sim.points) : S.points;
+const trajet = () => R.sim ? R.sim.trajet : S.trajet;
+function nomSuivant(coin) {
+  const pre = coin ? 'C' : 'R'; let max = 0;
+  for (const p of points()) { const m = new RegExp('^' + pre + '(\\d+)$').exec(p.nom); if (m) max = Math.max(max, +m[1]); }
+  return pre + (max + 1);
+}
+function note(noeud, texte, erreur) { noeud.textContent = texte; noeud.classList.toggle('erreur', !!erreur); }
+
+/* ---------- Mémoire de l'appareil ---------- */
+function charger() { try { const t = localStorage.getItem(CLE); return t ? JSON.parse(t) : null; } catch (e) { return null; } }
+let minuterie = 0;
+function sauver() { clearTimeout(minuterie); minuterie = setTimeout(() => { try { localStorage.setItem(CLE, JSON.stringify(S)); } catch (e) {} }, 300); }
+function pointValide(p) {
+  if (!p || typeof p.nom !== 'string' || !isFinite(p.lat) || !isFinite(p.lon) || Math.abs(p.lat) > 90 || Math.abs(p.lon) > 180) return null;
+  const num = v => (typeof v === 'number' && isFinite(v)) ? v : null;
+  return { id: typeof p.id === 'string' ? p.id : nouvelId(), nom: p.nom.slice(0, 40) || 'Point', lat: +p.lat, lon: +p.lon, alt: num(p.alt), coin: !!p.coin, src: ['saisi', 'mesure', 'calcul'].includes(p.src) ? p.src : 'saisi', prec: num(p.prec), disp: num(p.disp), n: num(p.n), duree: num(p.duree) };
+}
+function adopter(d) {
+  const b = defaut();
+  if (!d || typeof d !== 'object') return b;
+  if (Array.isArray(d.points)) b.points = d.points.map(pointValide).filter(Boolean);
+  const ids = new Set(); b.points.forEach(p => { if (ids.has(p.id)) p.id = nouvelId(); ids.add(p.id); });
+  if (typeof d.cible === 'string') b.cible = d.cible;
+  const r = d.reglages || {};
+  if (r.recepteur === 'rtk') b.reglages.recepteur = 'rtk';
+  if (r.fuseau === 'auto' || (r.fuseau >= 2 && r.fuseau <= 10)) b.reglages.fuseau = r.fuseau === 'auto' ? 'auto' : Math.round(r.fuseau);
+  if ([30, 60, 180, 300].includes(+r.duree)) b.reglages.duree = +r.duree;
+  b.reglages.ecran = !!r.ecran; b.reglages.trajet = r.trajet !== false; b.reglages.simulation = !!r.simulation;
+  if (Array.isArray(d.trajet)) b.trajet = d.trajet.filter(q => Array.isArray(q) && isFinite(q[0]) && isFinite(q[1])).slice(-5000).map(q => [+q[0], +q[1]]);
+  if (['terrain', 'points', 'reglages'].includes(d.vue)) b.vue = d.vue;
+  if (d.brouillon && typeof d.brouillon === 'object') for (const k of CHAMPS) if (k in d.brouillon) b.brouillon[k] = d.brouillon[k];
+  if (d.seq > 0) b.seq = Math.round(d.seq);
+  return b;
+}
+
+/* ---------- Réception des positions ---------- */
+function recevoir(lat, lon, acc, alt, vit, capGps, simule) {
+  if (!isFinite(lat) || !isFinite(lon)) return;
+  if (!simule && R.sim) { if (R.sim.auto) arreterSim(); else return; }
+  if (simule && !R.sim) return;
+  const t = Date.now();
+  const p = { lat, lon, alt: (typeof alt === 'number' && isFinite(alt)) ? alt : null, acc: Math.max(+acc || 0, 0.005), vit: (typeof vit === 'number' && vit >= 0) ? vit : null, t };
+  if (!simule && S.reglages.recepteur === 'gps') {
+    const q = GEO.gpsVersNad83(lat, lon, p.alt || 0, GEO.epoque(new Date(t)));
+    p.lat = q.lat; p.lon = q.lon;
+  }
+  const premier = !R.fix, flou = !simule && p.acc > 100;
+  R.fix = p; R.etat = simule ? 'simulation' : 'actif';
+  if (flou !== R.flou) { R.flou = flou; if (!premier) rendreAvis(); }
+  R.hist.push(p); if (R.hist.length > 15) R.hist.shift();
+  R.cap = capDeMarche(capGps, p.vit);
+  if (S.reglages.trajet) noterTrajet(p);
+  if (R.moy && !R.moy.fin) accumuler(p);
+  if (premier) { fuseauParDefaut(); rendreAvis(); }
+  rendreEtat(); rendreTerrain();
+}
+function capDeMarche(capGps, vit) {
+  if (typeof capGps === 'number' && isFinite(capGps) && vit != null && vit > 0.4) return capGps;
+  const h = R.hist, b = h[h.length - 1];
+  for (let i = h.length - 2; i >= 0; i--) {
+    if (b.t - h[i].t >= 2500) { const dc = GEO.distCap(h[i], b); return dc.d > Math.max(2, 0.4 * b.acc) ? dc.cap : null; }
+  }
+  return null;
+}
+function noterTrajet(p) {
+  const tr = trajet(), d = tr[tr.length - 1];
+  if (d && GEO.distCap({ lat: d[0], lon: d[1] }, p).d < 2) return;
+  tr.push([+p.lat.toFixed(8), +p.lon.toFixed(8)]);
+  if (tr.length > 5000) tr.splice(0, tr.length - 5000);
+  if (!R.sim && tr.length % 10 === 0) sauver();
+}
+
+function arreterGPS() { if (R.veille != null && navigator.geolocation) { try { navigator.geolocation.clearWatch(R.veille); } catch (e) {} } R.veille = null; }
+function demarrerGPS() {
+  arreterGPS();
+  if (!navigator.geolocation) { R.etat = 'indispo'; echecGPS(); return; }
+  if (!R.sim) R.etat = 'attente';
+  try {
+    R.veille = navigator.geolocation.watchPosition(pos => {
+      const c = pos.coords; recevoir(c.latitude, c.longitude, c.accuracy, c.altitude, c.speed, c.heading, false);
+    }, err => { if (err && err.code === 1) { if (!R.sim) R.etat = 'refus'; echecGPS(); } }, { enableHighAccuracy: true, maximumAge: 0, timeout: 30000 });
+  } catch (e) { if (!R.sim) R.etat = 'refus'; echecGPS(); }
+  rendreEtat(); rendreAvis();
+}
+function echecGPS() { if (dansClaude && !R.sim) demarrerSim(true); rendreEtat(); rendreAvis(); }
+
+/* ---------- Simulation ---------- */
+function demarrerSim(auto) {
+  R.sim = { auto: !!auto, points: [], trajet: [], t: 0, be: 0, bn: 0, vit: 0, cap: NaN, vrai: null };
+  if (!S.points.length) {
+    const o = { lat: 46, lon: -72.2 };
+    [[0, 0], [118.6, 14.2], [92.3, 331.8], [-27.4, 317.1]].forEach((d, i) => {
+      const q = GEO.dePlan(d[0], d[1], o);
+      R.sim.points.push({ id: 'ex' + i, nom: 'C' + (i + 1), lat: q.lat, lon: q.lon, alt: null, coin: true, src: 'exemple' });
+    });
+  }
+  placerSim();
+  R.fix = null; R.hist = []; R.cap = null; R.G = null; R.origine = null; R.plan.mode = 'tout'; R.moy = null;
+  rendreListe(); rendreReglages(); rendreMoyenne(); majModes();
+  pasSim();
+  rendreAvis();
+}
+function placerSim() {
+  const b = points()[0], q = GEO.dePlan(-38, -52, b);
+  R.sim.vrai = { lat: q.lat, lon: q.lon }; R.sim.trajet = []; R.sim.be = R.sim.bn = 0;
+}
+function arreterSim() {
+  R.sim = null; R.fix = null; R.hist = []; R.cap = null; R.G = null; R.origine = null; R.plan.mode = 'tout'; R.moy = null;
+  R.etat = 'attente';
+  rendreListe(); rendreReglages(); rendreMoyenne(); majModes(); rendreEtat(); rendreAvis(); rendreTerrain();
+}
+function pasSim() {
+  const s = R.sim; if (!s) return;
+  s.t++;
+  const rtk = S.reglages.recepteur === 'rtk', but = R.G && R.G.cibleLL;
+  s.vit = 0; s.cap = NaN;
+  if (but) {
+    const dc = GEO.distCap(s.vrai, but);
+    if (dc.d > (rtk ? 0.05 : 1.2)) {
+      const pas = Math.min(1.3, dc.d), cap = (dc.cap + (dc.d > 8 ? 14 * Math.sin(s.t / 6) : 0) + 360) % 360;
+      s.vrai = GEO.dePlan(pas * Math.sin(cap * RAD), pas * Math.cos(cap * RAD), s.vrai);
+      s.vit = pas; s.cap = cap;
+    }
+  }
+  const sig = rtk ? 0.012 : 2, rho = 0.92, k = Math.sqrt(1 - rho * rho) * sig;
+  s.be = rho * s.be + k * gauss(); s.bn = rho * s.bn + k * gauss();
+  const acc = rtk ? 0.018 + 0.006 * Math.sin(s.t / 9) : 4.4 + 1.5 * Math.sin(s.t / 21) + 0.4 * Math.sin(s.t / 4);
+  const q = GEO.dePlan(s.be, s.bn, s.vrai);
+  recevoir(q.lat, q.lon, acc, 110 + 0.5 * Math.sin(s.t / 30), s.vit, s.vit > 0.4 ? s.cap : NaN, true);
+}
+
+/* ---------- Guidage ---------- */
+function guidage() {
+  const f = R.fix; if (!f) return null;
+  const P = points(), C = P.filter(p => p.coin);
+  let ligne = null;
+  if (C.length >= 2) {
+    const pl = C.map(p => GEO.versPlan(p.lat, p.lon, f)), moi = { e: 0, n: 0 }, n = C.length, nseg = n >= 3 ? n : 1;
+    let m = null;
+    for (let i = 0; i < nseg; i++) {
+      const j = (i + 1) % n, r = GEO.versSegment(moi, pl[i], pl[j]);
+      if (!m || r.d < m.d) m = { d: r.d, q: r.q, a: C[i], b: C[j] };
+    }
+    ligne = { d: m.d, a: m.a, b: m.b, cap: (Math.atan2(m.q.e, m.q.n) * DEG + 360) % 360, ll: GEO.dePlan(m.q.e, m.q.n, f), dedans: n >= 3 ? GEO.dedans(moi, pl) : null };
+  }
+  let c = S.cible;
+  if (c === 'ligne' ? !ligne : !P.some(p => p.id === c)) c = ligne ? 'ligne' : (P.length ? P[0].id : null);
+  if (c !== S.cible) { S.cible = c; $('cible').value = c || ''; }
+  if (c == null) return { vide: true };
+  if (c === 'ligne') return { type: 'ligne', d: ligne.d, cap: ligne.cap, cibleLL: ligne.ll, ligne };
+  const p = P.find(x => x.id === c), dc = GEO.distCap(f, p);
+  return { type: 'point', d: dc.d, cap: dc.cap, cibleLL: p, p, ligne };
+}
+function virage(cap) {
+  if (R.cap == null) return 'Avance de quelques pas pour avoir ta direction de marche.';
+  const r = ((cap - R.cap + 540) % 360) - 180, a = Math.abs(Math.round(r));
+  if (a <= 10) return 'Continue tout droit.';
+  if (a >= 160) return 'La cible est derrière toi.';
+  return (r > 0 ? 'Tourne à droite de ' : 'Tourne à gauche de ') + a + '°.';
+}
+function texteLigne(G, f) {
+  const L = G.ligne, nom = L.a.nom + '–' + L.b.nom;
+  if (L.d <= f.acc) return 'Trop près de la ligne ' + nom + ' pour dire de quel côté tu es (à ' + fDist(L.d) + ', marge ± ' + fDist(f.acc) + ').';
+  const cote = L.dedans == null ? '' : (L.dedans ? 'À l’intérieur du lot. ' : 'À l’extérieur du lot. ');
+  return G.type === 'ligne' ? cote + 'Ligne ' + nom + '.' : cote + 'Ligne la plus proche : ' + nom + ', à ' + fDist(L.d) + '.';
+}
+
+/* ---------- Affichage : onglet Terrain ---------- */
+function rendreEtat() { const e = $('etat'); e.dataset.e = R.etat; e.textContent = ETATS[R.etat] + (R.sim ? (S.reglages.recepteur === 'rtk' ? ', récepteur RTK' : ', téléphone seul') : ''); }
+function rendreAvis() {
+  let msg = '', r = false, s = false, x = false;
+  if (R.sim) {
+    const ex = R.sim.points.some(p => p.src === 'exemple');
+    if (R.sim.auto) msg = 'Aperçu : le GPS de l’appareil n’est pas accessible ici. ' + (ex ? 'Position simulée, lot d’exemple.' : 'Position simulée.');
+    else { msg = 'Simulation : position fictive' + (ex ? ', lot d’exemple.' : '.'); x = true; }
+  } else if (R.etat === 'refus') { msg = 'L’accès à la position est refusé. Autorise-le pour ce site dans les réglages du navigateur, puis réessaie.'; r = s = true; }
+  else if (R.etat === 'indispo') { msg = 'Ce navigateur ne fournit pas la position.'; s = true; }
+  else if (R.flou) msg = 'Position très approximative. Va à ciel ouvert et vérifie, dans les réglages du téléphone, que la position exacte est autorisée pour ce navigateur.';
+  $('avis').hidden = !msg; $('avis-texte').textContent = msg;
+  $('b-reessayer').hidden = !r; $('b-sim').hidden = !s; $('b-arreter-sim').hidden = !x;
+}
+function qualite(acc) {
+  if (acc <= 1) return ['bon', acc < 0.1 ? 'Précision centimétrique' : 'Au mètre ou mieux'];
+  if (acc <= 5) return ['moyen', 'À quelques mètres près'];
+  return ['faible', acc <= 30 ? 'Trop large pour une limite' : 'Position approximative'];
+}
+function rendrePrecision() {
+  const f = R.fix, b = $('precision');
+  if (!f) { b.dataset.q = ''; $('p-valeur').textContent = '—'; $('p-qualite').textContent = 'En attente d’une position'; return; }
+  const q = qualite(f.acc);
+  b.dataset.q = q[0]; $('p-valeur').textContent = '± ' + fDist(f.acc); $('p-qualite').textContent = q[1];
+}
+function rendreGuidage() {
+  const G = R.G, f = R.fix, D = $('g-dist'), C = $('g-cap'), V = $('g-virage'), E = $('g-etat'), X = $('g-ecart');
+  V.className = 'g-note'; $('g-lecture').hidden = !f || !G || !!G.vide; X.hidden = true;
+  if (!f || !G || G.vide) {
+    D.textContent = '—'; C.textContent = ''; E.textContent = '';
+    V.textContent = points().length ? 'La distance s’affichera dès qu’une position arrive.' : 'Ajoute tes coins de lot dans l’onglet Points pour être guidé.';
+    return;
+  }
+  D.textContent = fDist(G.d);
+  C.textContent = (G.type === 'ligne' ? 'vers le ' + rose(G.cap) + ' · cap ' : 'cap ') + (Math.round(G.cap) % 360) + '°' + (G.type === 'ligne' ? '' : ' · ' + rose(G.cap));
+  if (G.d <= f.acc) { V.textContent = 'Tu es dans la marge d’erreur (± ' + fDist(f.acc) + '). Le récepteur ne peut pas te placer plus près.'; V.className = 'g-note alerte'; }
+  else {
+    V.textContent = virage(G.cap);
+    if (G.type === 'point' && G.d < 50) {
+      const v = GEO.versPlan(G.p.lat, G.p.lon, f);
+      X.textContent = 'Il reste ' + fDist(Math.abs(v.n)) + (v.n >= 0 ? ' vers le nord et ' : ' vers le sud et ') + fDist(Math.abs(v.e)) + (v.e >= 0 ? ' vers l’est.' : ' vers l’ouest.');
+      X.hidden = false;
+    }
+  }
+  E.textContent = G.ligne ? texteLigne(G, f) : '';
+}
+function rendreDetails() {
+  const f = R.fix; if (!f) return;
+  const z = fuseau(f.lon), m = GEO.versMTM(f.lat, f.lon, z);
+  $('d-lat').textContent = fLat(f.lat); $('d-lon').textContent = fLon(f.lon);
+  $('d-fus').textContent = 'MTM fuseau ' + z; $('d-mtm').textContent = 'X ' + nf(m.x, 2) + ' · Y ' + nf(m.y, 2);
+  $('d-alt').textContent = f.alt == null ? 'non fournie' : nf(f.alt, 0) + ' m';
+  $('d-ref').textContent = R.sim ? 'Position simulée' : (S.reglages.recepteur === 'gps' ? 'NAD83 (SCRS), convertie du WGS84' : 'NAD83 (SCRS), fournie par le récepteur');
+  majAge();
+}
+function majAge() { const f = R.fix; if (f) $('d-age').textContent = 'il y a ' + Math.max(0, Math.round((Date.now() - f.t) / 1000)) + ' s'; }
+function rendreTerrain() { R.G = guidage(); rendrePrecision(); rendreGuidage(); rendreDetails(); $('b-mesurer').disabled = !R.fix; dessiner(); }
+function rendreCibles() {
+  const s = $('cible'), P = points(), C = P.filter(p => p.coin); s.textContent = '';
+  if (!P.length) { s.append(el('option', { value: '', text: 'Aucun point enregistré' })); s.disabled = true; return; }
+  s.disabled = false;
+  if (C.length >= 2) s.append(el('option', { value: 'ligne', text: 'Ligne du lot la plus proche' }));
+  for (const p of P) s.append(el('option', { value: p.id, text: (p.coin ? 'Coin ' : 'Repère ') + p.nom }));
+  s.value = S.cible; if (s.selectedIndex < 0) s.selectedIndex = 0;
+}
+
+/* ---------- Plan ---------- */
+function joliPas(m) { const b = Math.pow(10, Math.floor(Math.log10(m))), r = m / b; return (r <= 1 ? 1 : r <= 2 ? 2 : r <= 5 ? 5 : 10) * b; }
+function majModes() { $('b-suivre').setAttribute('aria-pressed', R.plan.mode === 'suivre'); $('b-tout').setAttribute('aria-pressed', R.plan.mode === 'tout'); }
+function dessiner() {
+  if (S.vue !== 'terrain') return;
+  const cv = $('plan'), box = cv.getBoundingClientRect(), W = Math.floor(box.width), Ht = Math.floor(box.height);
+  if (W < 20 || Ht < 20) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 3);
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(Ht * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(Ht * dpr); }
+  const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, Ht);
+  const cs = getComputedStyle(document.documentElement), col = n => cs.getPropertyValue(n).trim() || '#888';
+  const K = { papier: col('--papier'), carte: col('--carte'), encre: col('--encre'), doux: col('--doux'), filet: col('--filet'), ruban: col('--ruban'), lot: col('--lot') };
+  const police = t => t + 'px ' + (cs.getPropertyValue('--corps').trim() || 'sans-serif');
+  const P = points(), f = R.fix, V = R.plan;
+  if (!R.origine) { const b = P[0] || f; if (b) R.origine = { lat: b.lat, lon: b.lon }; }
+  if (!R.origine) { c.font = police(15); c.fillStyle = K.doux; c.textAlign = 'center'; c.fillText('En attente d’une position', W / 2, Ht / 2); R.geo = null; return; }
+  const O = R.origine, pl = p => GEO.versPlan(p.lat, p.lon, O), Pp = P.map(pl), fp = f ? pl(f) : null;
+  if (V.mode === 'tout') {
+    const it = Pp.map(q => ({ e: q.e, n: q.n, r: 0 })); if (fp) it.push({ e: fp.e, n: fp.n, r: Math.min(f.acc, 50) });
+    let e0 = Infinity, e1 = -Infinity, n0 = Infinity, n1 = -Infinity;
+    for (const q of it) { e0 = Math.min(e0, q.e - q.r); e1 = Math.max(e1, q.e + q.r); n0 = Math.min(n0, q.n - q.r); n1 = Math.max(n1, q.n + q.r); }
+    if (!it.length) { e0 = n0 = -10; e1 = n1 = 10; }
+    const mg = 26, md = 70, mh = 26, mb = 62; // marges : flèche du nord, boutons d'agrandissement, modes et échelle
+    V.ech = clamp(Math.min((W - mg - md) / Math.max(e1 - e0, 20), (Ht - mh - mb) / Math.max(n1 - n0, 20)), 0.002, 2000);
+    V.cx = (e0 + e1) / 2 - ((mg + W - md) / 2 - W / 2) / V.ech; V.cy = (n0 + n1) / 2 - (Ht / 2 - (mh + Ht - mb) / 2) / V.ech;
+  } else if (V.mode === 'suivre' && fp) { V.cx = fp.e; V.cy = fp.n; }
+  const X = e => W / 2 + (e - V.cx) * V.ech, Y = n => Ht / 2 - (n - V.cy) * V.ech;
+  R.geo = { X, Y, Pp, P };
+
+  // Quadrillage
+  const pas = joliPas(64 / V.ech), eg = V.cx - W / 2 / V.ech, ed = V.cx + W / 2 / V.ech, nb = V.cy - Ht / 2 / V.ech, nh = V.cy + Ht / 2 / V.ech;
+  c.lineWidth = 1; c.strokeStyle = K.filet; c.globalAlpha = 0.7; c.beginPath();
+  for (let e = Math.ceil(eg / pas) * pas; e <= ed; e += pas) { const x = Math.round(X(e)) + 0.5; c.moveTo(x, 0); c.lineTo(x, Ht); }
+  for (let n = Math.ceil(nb / pas) * pas; n <= nh; n += pas) { const y = Math.round(Y(n)) + 0.5; c.moveTo(0, y); c.lineTo(W, y); }
+  c.stroke(); c.globalAlpha = 1;
+
+  // Contour du lot
+  const Cp = Pp.filter((q, i) => P[i].coin);
+  if (Cp.length >= 2) {
+    c.beginPath(); Cp.forEach((q, i) => i ? c.lineTo(X(q.e), Y(q.n)) : c.moveTo(X(q.e), Y(q.n)));
+    if (Cp.length >= 3) { c.closePath(); c.fillStyle = K.lot; c.globalAlpha = 0.12; c.fill(); c.globalAlpha = 1; }
+    c.lineWidth = 2.5; c.lineJoin = 'round'; c.strokeStyle = K.lot; c.stroke();
+  }
+
+  // Trajet
+  const tr = trajet();
+  if (tr.length > 1) {
+    c.beginPath(); tr.forEach((q, i) => { const v = GEO.versPlan(q[0], q[1], O); i ? c.lineTo(X(v.e), Y(v.n)) : c.moveTo(X(v.e), Y(v.n)); });
+    c.lineWidth = 2; c.strokeStyle = K.doux; c.globalAlpha = 0.75; c.stroke(); c.globalAlpha = 1;
+  }
+
+  // Ligne vers la cible
+  const G = R.G;
+  if (fp && G && G.cibleLL) {
+    const t = pl(G.cibleLL);
+    c.beginPath(); c.setLineDash([6, 6]); c.moveTo(X(fp.e), Y(fp.n)); c.lineTo(X(t.e), Y(t.n)); c.lineWidth = 2; c.strokeStyle = K.ruban; c.stroke(); c.setLineDash([]);
+  }
+
+  // Points et noms
+  c.font = police(14); c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+  P.forEach((p, i) => {
+    const x = X(Pp[i].e), y = Y(Pp[i].n), vise = G && G.type === 'point' && G.p === p;
+    if (vise) { c.beginPath(); c.arc(x, y, 13, 0, 7); c.lineWidth = 2.5; c.strokeStyle = K.ruban; c.stroke(); }
+    c.fillStyle = p.coin ? K.lot : K.encre; c.strokeStyle = K.carte; c.lineWidth = 2;
+    c.beginPath(); if (p.coin) c.rect(x - 5.5, y - 5.5, 11, 11); else c.arc(x, y, 5.5, 0, 7);
+    c.fill(); c.stroke();
+    c.lineWidth = 4; c.lineJoin = 'round'; c.strokeStyle = K.papier; c.strokeText(p.nom, x + 10, y - 9); c.fillStyle = K.encre; c.fillText(p.nom, x + 10, y - 9);
+  });
+
+  // Position, marge d'erreur et direction de marche
+  if (fp) {
+    const x = X(fp.e), y = Y(fp.n);
+    c.beginPath(); c.arc(x, y, f.acc * V.ech, 0, 7); c.fillStyle = K.ruban; c.globalAlpha = 0.14; c.fill(); c.globalAlpha = 0.7; c.lineWidth = 1.5; c.strokeStyle = K.ruban; c.stroke(); c.globalAlpha = 1;
+    if (R.cap != null) { c.save(); c.translate(x, y); c.rotate(R.cap * RAD); c.beginPath(); c.moveTo(0, -21); c.lineTo(7, -10); c.lineTo(-7, -10); c.closePath(); c.fillStyle = K.ruban; c.fill(); c.restore(); }
+    c.beginPath(); c.arc(x, y, 7, 0, 7); c.fillStyle = K.ruban; c.fill(); c.lineWidth = 2.5; c.strokeStyle = K.carte; c.stroke();
+  }
+
+  // Nord et échelle
+  c.fillStyle = K.encre; c.strokeStyle = K.encre; c.lineWidth = 2; c.font = police(13); c.textAlign = 'center';
+  c.beginPath(); c.moveTo(24, 46); c.lineTo(24, 20); c.moveTo(18, 27); c.lineTo(24, 19); c.lineTo(30, 27); c.stroke(); c.fillText('N', 24, 62);
+  const lg = joliPas(70 / V.ech), px = lg * V.ech, bx = W - 14 - px, by = Ht - 16;
+  c.beginPath(); c.moveTo(bx, by - 5); c.lineTo(bx, by); c.lineTo(bx + px, by); c.lineTo(bx + px, by - 5); c.stroke();
+  c.fillText(lg >= 1000 ? nf(lg / 1000, 0) + ' km' : lg >= 1 ? nf(lg, 0) + ' m' : nf(lg * 100, 0) + ' cm', bx + px / 2, by - 8);
+}
+function brancherPlan() {
+  const cv = $('plan'), doigts = new Map(); let glisse = 0;
+  cv.addEventListener('pointerdown', e => { try { cv.setPointerCapture(e.pointerId); } catch (_) {} doigts.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (doigts.size === 1) glisse = 0; });
+  cv.addEventListener('pointermove', e => {
+    const a = doigts.get(e.pointerId); if (!a) return;
+    const b = { x: e.clientX, y: e.clientY }, V = R.plan, box = cv.getBoundingClientRect();
+    if (doigts.size === 1) {
+      const dx = b.x - a.x, dy = b.y - a.y; glisse += Math.abs(dx) + Math.abs(dy);
+      if (glisse > 8) { V.mode = 'libre'; V.cx -= dx / V.ech; V.cy += dy / V.ech; }
+    } else if (doigts.size === 2) {
+      let o = null; doigts.forEach((v, id) => { if (id !== e.pointerId) o = v; });
+      const d0 = Math.hypot(a.x - o.x, a.y - o.y), d1 = Math.hypot(b.x - o.x, b.y - o.y);
+      if (d0 > 0 && d1 > 0) {
+        const mx = (b.x + o.x) / 2 - box.left - box.width / 2, my = (b.y + o.y) / 2 - box.top - box.height / 2;
+        const we = V.cx + mx / V.ech, wn = V.cy - my / V.ech;
+        V.ech = clamp(V.ech * d1 / d0, 0.002, 2000); V.cx = we - mx / V.ech; V.cy = wn + my / V.ech; V.mode = 'libre'; glisse = 99;
+      }
+    }
+    doigts.set(e.pointerId, b); majModes(); dessiner();
+  });
+  const fin = e => {
+    const etait = doigts.delete(e.pointerId);
+    if (!etait || e.type !== 'pointerup' || glisse > 8 || doigts.size || !R.geo) return;
+    const box = cv.getBoundingClientRect(), x = e.clientX - box.left, y = e.clientY - box.top; let m = null;
+    R.geo.Pp.forEach((q, i) => { const d = Math.hypot(R.geo.X(q.e) - x, R.geo.Y(q.n) - y); if (d < 28 && (!m || d < m.d)) m = { d, p: R.geo.P[i] }; });
+    if (m) { S.cible = m.p.id; $('cible').value = m.p.id; sauver(); rendreTerrain(); }
+  };
+  cv.addEventListener('pointerup', fin); cv.addEventListener('pointercancel', fin);
+  cv.addEventListener('wheel', e => {
+    e.preventDefault(); const V = R.plan, box = cv.getBoundingClientRect(), mx = e.clientX - box.left - box.width / 2, my = e.clientY - box.top - box.height / 2;
+    const we = V.cx + mx / V.ech, wn = V.cy - my / V.ech;
+    V.ech = clamp(V.ech * (e.deltaY < 0 ? 1.2 : 1 / 1.2), 0.002, 2000); V.cx = we - mx / V.ech; V.cy = wn + my / V.ech; V.mode = 'libre'; majModes(); dessiner();
+  }, { passive: false });
+  const zoom = k => { const V = R.plan; if (V.mode === 'tout') V.mode = 'libre'; V.ech = clamp(V.ech * k, 0.002, 2000); majModes(); dessiner(); };
+  $('b-plus').addEventListener('click', () => zoom(1.6));
+  $('b-moins').addEventListener('click', () => zoom(1 / 1.6));
+  $('b-suivre').addEventListener('click', () => {
+    const V = R.plan, box = cv.getBoundingClientRect(), f = R.fix; V.mode = 'suivre';
+    if (f) V.ech = clamp(Math.min(box.width, box.height) / (2 * Math.max(25, 3 * f.acc)), 0.002, 2000);
+    majModes(); dessiner();
+  });
+  $('b-tout').addEventListener('click', () => { R.plan.mode = 'tout'; majModes(); dessiner(); });
+  if (window.ResizeObserver) new ResizeObserver(dessiner).observe($('plan-zone'));
+  window.addEventListener('resize', dessiner);
+  try { window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', dessiner); } catch (e) {}
+  if (window.MutationObserver) new MutationObserver(dessiner).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+}
+
+/* ---------- Enregistrer un point par moyenne ---------- */
+function accumuler(p) { const v = GEO.versPlan(p.lat, p.lon, R.moy.o); R.moy.lect.push({ e: v.e, n: v.n, acc: p.acc, alt: p.alt }); }
+function calculMoyenne() {
+  const m = R.moy, L = m.lect; let sw = 0, se = 0, sn = 0;
+  for (const l of L) { const w = 1 / (l.acc * l.acc); sw += w; se += w * l.e; sn += w * l.n; }
+  const e = se / sw, n = sn / sw; let sd = 0;
+  for (const l of L) sd += ((l.e - e) ** 2 + (l.n - n) ** 2) / (l.acc * l.acc);
+  const accs = L.map(l => l.acc).sort((a, b) => a - b), alts = L.map(l => l.alt).filter(a => a != null), q = GEO.dePlan(e, n, m.o);
+  return { lat: q.lat, lon: q.lon, alt: alts.length ? alts.reduce((a, b) => a + b, 0) / alts.length : null, prec: accs[Math.floor(accs.length / 2)], disp: Math.sqrt(sd / sw), n: L.length, duree: (Date.now() - m.t0) / 1000 };
+}
+function rendreMoyenne() {
+  const m = R.moy;
+  $('b-mesurer').hidden = !!m; $('m-cours').hidden = !(m && !m.fin); $('m-fin').hidden = !(m && m.fin);
+  if (m && !m.fin) {
+    const ec = Math.min(m.duree, Date.now() - m.t0), r = calculMoyenne();
+    $('m-texte').textContent = 'Reste immobile. ' + lectures(r.n) + ', ' + Math.round(ec / 1000) + ' s sur ' + Math.round(m.duree / 1000) + '. Dispersion ' + fDist(r.disp) + '.';
+    $('m-barre').value = Math.round(100 * ec / m.duree);
+  }
+  if (m && m.fin) $('m-resultat').textContent = 'Moyenne de ' + lectures(m.fin.n) + ' en ' + Math.round(m.fin.duree) + ' s. Marge annoncée ± ' + fDist(m.fin.prec) + ', dispersion ' + fDist(m.fin.disp) + '.';
+}
+function brancherMoyenne() {
+  $('b-mesurer').addEventListener('click', () => {
+    if (!R.fix) return;
+    R.moy = { t0: Date.now(), o: { lat: R.fix.lat, lon: R.fix.lon }, lect: [], duree: S.reglages.duree * 1000, fin: null };
+    accumuler(R.fix); rendreMoyenne();
+  });
+  const finir = () => { if (!R.moy || R.moy.fin) return; R.moy.fin = calculMoyenne(); $('m-nom').value = nomSuivant(false); $('m-coin').checked = false; rendreMoyenne(); };
+  R.finirMoyenne = finir;
+  $('b-terminer').addEventListener('click', finir);
+  const jeter = () => { R.moy = null; rendreMoyenne(); };
+  $('b-annuler-m').addEventListener('click', jeter); $('b-jeter').addEventListener('click', jeter);
+  $('b-garder').addEventListener('click', () => {
+    const r = R.moy && R.moy.fin; if (!r) return;
+    const coin = $('m-coin').checked, nom = ($('m-nom').value.trim() || nomSuivant(coin)).slice(0, 40);
+    const p = { id: nouvelId(), nom, lat: r.lat, lon: r.lon, alt: r.alt, coin, src: R.sim ? 'simule' : 'mesure', prec: r.prec, disp: r.disp, n: r.n, duree: r.duree };
+    (R.sim ? R.sim.points : S.points).push(p);
+    R.moy = null; sauver(); rendreMoyenne(); rendreListe(); rendreTerrain();
+  });
+}
+
+/* ---------- Onglet Points ---------- */
+function lireFormulaire() {
+  const m = $('p-methode').value;
+  if (m === 'mtm') {
+    const xs = $('p-x').value, ys = $('p-y').value, z = +$('p-fuseau').value;
+    if (!xs.trim() || !ys.trim()) return { incomplet: true, msg: 'Entre X et Y en mètres.' };
+    const x = GEO.lireNombre(xs), y = GEO.lireNombre(ys);
+    if (isNaN(x) || isNaN(y)) return { msg: 'X et Y doivent être des nombres, par exemple 377 053,86 et 5 077 103,39.' };
+    if (!z) return { msg: 'Choisis le fuseau MTM indiqué sur ton plan.' };
+    if (x > 1e6 && y < 1e6) return { msg: 'X et Y semblent inversés : X tourne autour de 300 000 et Y autour de 5 000 000.' };
+    const q = GEO.deMTM(x, y, z);
+    if (!(q.lat > 44 && q.lat < 63) || Math.abs(q.lon - GEO.meridien(z)) > 1.9) return { msg: 'Ces valeurs tombent hors du fuseau ' + z + '. Vérifie X, Y et le fuseau.' };
+    return { ok: true, lat: q.lat, lon: q.lon, src: 'saisi' };
+  }
+  if (m === 'll') {
+    const a = $('p-lat').value, b = $('p-lon').value;
+    if (!a.trim() || !b.trim()) return { incomplet: true, msg: 'Entre la latitude et la longitude.' };
+    let lat = GEO.lireAngle(a), lon = GEO.lireAngle(b);
+    if (isNaN(lat) || isNaN(lon)) return { msg: 'Écris les degrés en décimales (45,8312345) ou en degrés, minutes, secondes (45 49 52,4).' };
+    if (lon > 0) lon = -lon;
+    if (!(lat > 40 && lat < 65 && lon < -50 && lon > -85)) return { msg: 'Cette position tombe hors du Québec. Vérifie les valeurs.' };
+    if ($('p-wgs').checked) { const q = GEO.gpsVersNad83(lat, lon, 0, GEO.epoque(new Date())); lat = q.lat; lon = q.lon; }
+    return { ok: true, lat, lon, src: 'saisi' };
+  }
+  const dep = points().find(p => p.id === $('p-dep').value);
+  if (!dep) return { incomplet: true, msg: 'Il faut d’abord un point de départ dans la liste.' };
+  const ds = $('p-dist').value, as = $('p-dir').value;
+  if (!ds.trim() || !as.trim()) return { incomplet: true, msg: 'Entre la distance et la direction.' };
+  const d = GEO.lireNombre(ds), ang = GEO.lireAngle(as);
+  if (!(d > 0)) return { msg: 'La distance doit être un nombre de mètres plus grand que zéro.' };
+  if (isNaN(ang) || ang < 0 || ang >= 360) return { msg: 'La direction va de 0 à 360 degrés, par exemple 123,5 ou 123 30 00.' };
+  const q = GEO.pointPolaire(dep, d, ang, $('p-ref').value, fuseau(dep.lon));
+  return { ok: true, lat: q.lat, lon: q.lon, src: 'calcul' };
+}
+function afficherLecture(strict) {
+  const r = lireFormulaire(), p = $('p-lecture');
+  if (r.ok) { const z = fuseau(r.lon), m = GEO.versMTM(r.lat, r.lon, z); note(p, 'Lu : ' + fLat(r.lat) + ', ' + fLon(r.lon) + '. MTM fuseau ' + z + ' : X ' + nf(m.x, 2) + ', Y ' + nf(m.y, 2) + '.'); }
+  else note(p, strict || !r.incomplet ? r.msg : '', strict || !r.incomplet);
+  return r;
+}
+function majMethode() { const m = $('p-methode').value; $('g-mtm').hidden = m !== 'mtm'; $('g-ll').hidden = m !== 'll'; $('g-polaire').hidden = m !== 'polaire'; }
+function fuseauParDefaut() {
+  const s = $('p-fuseau'); if (s.value || S.brouillon['p-fuseau']) return;
+  const b = R.fix || S.points[0];
+  if (S.reglages.fuseau !== 'auto') s.value = String(S.reglages.fuseau); else if (b) s.value = String(GEO.fuseauPour(b.lon));
+}
+function rendreDepart() {
+  const s = $('p-dep'), garde = s.value || S.brouillon['p-dep'], P = points(); s.textContent = '';
+  if (!P.length) s.append(el('option', { value: '', text: 'Aucun point enregistré' }));
+  for (const p of P) s.append(el('option', { value: p.id, text: p.nom }));
+  s.value = garde; if (s.selectedIndex < 0) s.selectedIndex = Math.max(0, s.options.length - 1);
+}
+function rendreListe() {
+  const L = $('liste'), P = points(); L.textContent = '';
+  $('l-vide').hidden = P.length > 0;
+  for (const p of P) {
+    const z = fuseau(p.lon), m = GEO.versMTM(p.lat, p.lon, z), tete = el('div', { class: 'l-tete' }, el('strong', { text: p.nom }), el('span', { class: 'etiq' + (p.coin ? ' coin' : ''), text: p.coin ? 'coin du lot' : 'repère' }));
+    const autre = p.src === 'exemple' ? 'exemple' : p.src === 'simule' ? 'simulé' : p.src === 'calcul' ? 'calculé' : p.src === 'mesure' ? 'mesuré ± ' + fDist(p.prec) : '';
+    if (autre) tete.append(el('span', { class: 'etiq', text: autre }));
+    const li = el('li', null, tete,
+      el('div', { class: 'l-coord', text: 'X ' + nf(m.x, 2) + ' · Y ' + nf(m.y, 2) + ' (fuseau ' + z + ')' }),
+      el('div', { class: 'l-coord', text: fLat(p.lat) + ' · ' + fLon(p.lon) }));
+    if (p.n) li.append(el('div', { class: 'l-coord', text: lectures(p.n) + ' en ' + Math.round(p.duree) + ' s, dispersion ' + fDist(p.disp) }));
+    const act = el('div', { class: 'l-actions' }, el('button', { type: 'button', text: 'Viser', 'data-a': 'viser', 'data-id': p.id }));
+    if (S.points.includes(p)) for (const [a, t] of [['monter', 'Monter'], ['descendre', 'Descendre'], ['suppr', 'Supprimer']]) act.append(el('button', { type: 'button', text: t, 'data-a': a, 'data-id': p.id }));
+    li.append(act); L.append(li);
+  }
+  rendreContour(); rendreCibles(); rendreDepart();
+}
+function rendreContour() {
+  const C = points().filter(p => p.coin), n = C.length, ferme = n >= 3;
+  $('contour').hidden = n < 2; if (n < 2) return;
+  const ul = $('cotes'); ul.textContent = ''; let perim = 0;
+  for (let i = 0; i < (ferme ? n : 1); i++) {
+    const a = C[i], b = C[(i + 1) % n], d = GEO.distCap(a, b).d, z = fuseau(a.lon), ma = GEO.versMTM(a.lat, a.lon, z), mb = GEO.versMTM(b.lat, b.lon, z);
+    perim += d;
+    ul.append(el('li', null, el('span', { text: a.nom + ' → ' + b.nom }), el('span', { class: 'num', text: nf(d, 2) + ' m' }), el('span', { class: 'gis', text: 'Gisement ' + fDMS((Math.atan2(mb.x - ma.x, mb.y - ma.y) * DEG + 360) % 360) })));
+  }
+  let t = (ferme ? 'Périmètre : ' : 'Longueur : ') + nf(perim, 2) + ' m.';
+  if (ferme) { const s = GEO.aire(C.map(p => GEO.versPlan(p.lat, p.lon, C[0]))); t += ' Superficie : ' + nf(s, 0) + ' m², soit ' + nf(s / 10000, 3) + ' ha.'; }
+  $('c-somme').textContent = t;
+}
+function apresPoints() { R.origine = null; R.plan.mode = 'tout'; majModes(); sauver(); rendreListe(); rendreTerrain(); }
+function brancherPoints() {
+  const f = $('f-point');
+  f.addEventListener('input', () => { majMethode(); afficherLecture(false); });
+  f.addEventListener('change', () => { majMethode(); afficherLecture(false); });
+  f.addEventListener('submit', e => {
+    e.preventDefault();
+    const r = afficherLecture(true); if (!r.ok) return;
+    const coin = $('p-coin').checked, nom = ($('p-nom').value.trim() || nomSuivant(coin)).slice(0, 40);
+    const neuf = { id: nouvelId(), nom, lat: r.lat, lon: r.lon, alt: null, coin, src: r.src, prec: null, disp: null, n: null, duree: null };
+    S.points.push(neuf);
+    for (const i of ['p-x', 'p-y', 'p-lat', 'p-lon', 'p-dist', 'p-dir', 'p-nom']) { $(i).value = ''; delete S.brouillon[i]; }
+    if (R.sim && R.sim.points.length) { R.sim.points = []; placerSim(); R.fix = null; R.hist = []; R.G = null; rendreAvis(); }
+    apresPoints();
+    if (r.src === 'calcul') { $('p-dep').value = neuf.id; S.brouillon['p-dep'] = neuf.id; }
+    note($('p-lecture'), 'Point « ' + nom + ' » ajouté.' + (r.src === 'calcul' ? ' Il sert maintenant de point de départ.' : ''));
+  });
+  $('liste').addEventListener('click', e => {
+    const b = e.target.closest('button[data-a]'); if (!b) return;
+    const id = b.dataset.id, a = b.dataset.a, i = S.points.findIndex(p => p.id === id);
+    if (a === 'viser') { S.cible = id; rendreCibles(); aller('terrain'); rendreTerrain(); sauver(); }
+    else if (a === 'monter' && i > 0) { [S.points[i - 1], S.points[i]] = [S.points[i], S.points[i - 1]]; apresPoints(); }
+    else if (a === 'descendre' && i >= 0 && i < S.points.length - 1) { [S.points[i + 1], S.points[i]] = [S.points[i], S.points[i + 1]]; apresPoints(); }
+    else if (a === 'suppr' && i >= 0) {
+      if (b.dataset.sur !== '1') { b.dataset.sur = '1'; b.textContent = 'Confirmer'; setTimeout(() => { if (b.isConnected) { b.dataset.sur = ''; b.textContent = 'Supprimer'; } }, 4000); return; }
+      S.points.splice(i, 1);
+      if (R.sim && !S.points.length) { const auto = R.sim.auto; arreterSim(); demarrerSim(auto); }
+      apresPoints();
+    }
+  });
+  let genre = 'csv';
+  const montrer = (titre, texte, g) => { genre = g; $('sortie-zone').hidden = false; $('sortie-titre').textContent = titre; $('sortie').value = texte; note($('sortie-note'), ''); };
+  $('b-csv').addEventListener('click', () => montrer('Liste des points (CSV)', texteCSV(), 'csv'));
+  $('b-gpx').addEventListener('click', () => montrer('Points et trajet (GPX)', texteGPX(), 'gpx'));
+  $('b-copier').addEventListener('click', () => copier($('sortie'), $('sortie-note')));
+  $('b-telecharger').hidden = dansClaude;
+  $('b-telecharger').addEventListener('click', () => {
+    try {
+      const u = URL.createObjectURL(new Blob([$('sortie').value], { type: genre === 'gpx' ? 'application/gpx+xml' : 'text/csv' })), a = el('a', { href: u, download: genre === 'gpx' ? 'points-terrain.gpx' : 'points-terrain.csv' });
+      document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 3000);
+    } catch (e) { note($('sortie-note'), 'Le téléchargement a échoué. Utilise Copier.', true); }
+  });
+}
+async function copier(zone, sortie) {
+  try { await navigator.clipboard.writeText(zone.value); note(sortie, 'Copié.'); }
+  catch (e) { zone.focus(); zone.select(); note(sortie, 'Texte sélectionné : copie-le à la main.'); }
+}
+function texteCSV() {
+  const v = (x, d) => x == null ? '' : x.toFixed(d).replace('.', ','), g = s => /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  const L = ['Nom;Type;Latitude NAD83;Longitude NAD83;X MTM;Y MTM;Fuseau;Marge annoncée (m);Dispersion (m);Lectures'];
+  for (const p of points()) { const z = fuseau(p.lon), m = GEO.versMTM(p.lat, p.lon, z); L.push([g(p.nom), p.coin ? 'coin' : 'repère', v(p.lat, 8), v(p.lon, 8), v(m.x, 3), v(m.y, 3), z, v(p.prec, 2), v(p.disp, 2), p.n || ''].join(';')); }
+  return L.join('\n');
+}
+function texteGPX() {
+  const ep = GEO.epoque(new Date()), x = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  let t = '<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Repérage de terrain" xmlns="http://www.topografix.com/GPX/1/1">\n';
+  for (const p of points()) { const w = GEO.nad83VersGps(p.lat, p.lon, p.alt || 0, ep); t += '  <wpt lat="' + w.lat.toFixed(8) + '" lon="' + w.lon.toFixed(8) + '"><name>' + x(p.nom) + '</name><type>' + (p.coin ? 'coin' : 'repère') + '</type></wpt>\n'; }
+  const tr = trajet();
+  if (tr.length > 1) {
+    t += '  <trk><name>Trajet</name><trkseg>\n';
+    for (const q of tr) { const w = GEO.nad83VersGps(q[0], q[1], 0, ep); t += '    <trkpt lat="' + w.lat.toFixed(7) + '" lon="' + w.lon.toFixed(7) + '"/>\n'; }
+    t += '  </trkseg></trk>\n';
+  }
+  return t + '</gpx>\n';
+}
+
+/* ---------- Onglet Réglages ---------- */
+function rendreReglages() {
+  const r = S.reglages;
+  $('r-gps').checked = r.recepteur === 'gps'; $('r-rtk').checked = r.recepteur === 'rtk';
+  $('r-fuseau').value = String(r.fuseau); $('r-duree').value = String(r.duree);
+  $('r-trajet').checked = r.trajet; $('r-ecran').checked = r.ecran; $('r-sim').checked = !!R.sim;
+}
+async function ecran(actif) {
+  try {
+    if (actif) { if (!R.verrou) { R.verrou = await navigator.wakeLock.request('screen'); R.verrou.addEventListener('release', () => { R.verrou = null; }); } }
+    else if (R.verrou) { const v = R.verrou; R.verrou = null; await v.release(); }
+    return true;
+  } catch (e) { return false; }
+}
+function brancherReglages() {
+  const tout = () => { sauver(); rendreListe(); rendreTerrain(); };
+  for (const id of ['r-gps', 'r-rtk']) $(id).addEventListener('change', e => { if (e.target.checked) { S.reglages.recepteur = e.target.value; tout(); } });
+  $('r-fuseau').addEventListener('change', e => { S.reglages.fuseau = e.target.value === 'auto' ? 'auto' : +e.target.value; tout(); });
+  $('r-duree').addEventListener('change', e => { S.reglages.duree = +e.target.value; sauver(); });
+  $('r-trajet').addEventListener('change', e => { S.reglages.trajet = e.target.checked; sauver(); });
+  $('b-effacer-trajet').addEventListener('click', () => { trajet().length = 0; sauver(); dessiner(); note($('trajet-note'), 'Trajet effacé.'); });
+  $('r-ecran').addEventListener('change', async e => {
+    const veut = e.target.checked, ok = await ecran(veut);
+    S.reglages.ecran = veut && ok; e.target.checked = S.reglages.ecran; sauver();
+    note($('ecran-note'), veut && !ok ? 'Ce navigateur ne permet pas de garder l’écran allumé ici.' : '', veut && !ok);
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible') return;
+    if (S.reglages.ecran) ecran(true);
+    if (!R.sim && (!R.fix || Date.now() - R.fix.t > 10000)) demarrerGPS();
+  });
+  document.addEventListener('pointerdown', () => { if (S.reglages.ecran && !R.verrou) ecran(true); }, { passive: true });
+  $('r-sim').addEventListener('change', e => { simuler(e.target.checked); });
+  $('b-sim').addEventListener('click', () => simuler(true));
+  $('b-arreter-sim').addEventListener('click', () => simuler(false));
+  $('b-reessayer').addEventListener('click', demarrerGPS);
+  $('b-sauvegarde').addEventListener('click', () => { $('s-texte').value = JSON.stringify({ app: 'reperage-terrain', v: 1, points: S.points, reglages: S.reglages, trajet: S.trajet }); note($('s-note'), 'Sauvegarde prête : ' + S.points.length + (S.points.length > 1 ? ' points.' : ' point.')); });
+  $('b-copier-s').addEventListener('click', () => copier($('s-texte'), $('s-note')));
+  $('b-restaurer').addEventListener('click', () => {
+    let d = null; try { d = JSON.parse($('s-texte').value); } catch (e) {}
+    if (!d || d.app !== 'reperage-terrain' || !Array.isArray(d.points)) { note($('s-note'), 'Ce texte n’est pas une sauvegarde de cet outil.', true); return; }
+    const b = adopter(d); S.points = b.points; S.trajet = b.trajet; S.reglages = Object.assign(b.reglages, { simulation: S.reglages.simulation, ecran: S.reglages.ecran });
+    if (R.sim && R.sim.points.length && S.points.length) { R.sim.points = []; placerSim(); R.fix = null; R.hist = []; R.G = null; }
+    rendreReglages(); apresPoints(); rendreAvis();
+    note($('s-note'), 'Sauvegarde restaurée : ' + S.points.length + (S.points.length > 1 ? ' points.' : ' point.'));
+  });
+  $('b-recharger').hidden = dansClaude;
+  $('b-recharger').addEventListener('click', () => { try { localStorage.setItem(CLE, JSON.stringify(S)); } catch (_) {} location.reload(); });
+  $('b-tout-effacer').addEventListener('click', e => {
+    const b = e.currentTarget;
+    if (b.dataset.sur !== '1') { b.dataset.sur = '1'; b.textContent = 'Confirmer : tout effacer'; setTimeout(() => { b.dataset.sur = ''; b.textContent = 'Tout effacer'; }, 4000); return; }
+    b.dataset.sur = ''; b.textContent = 'Tout effacer';
+    const sim = R.sim ? R.sim.auto : null;
+    S = Object.assign(defaut(), { vue: 'reglages' }); S.reglages.simulation = sim === false;
+    try { localStorage.removeItem(CLE); } catch (_) {}
+    $('s-texte').value = ''; for (const i of ['p-x', 'p-y', 'p-lat', 'p-lon', 'p-dist', 'p-dir', 'p-nom']) $(i).value = '';
+    if (sim != null) { arreterSim(); demarrerSim(sim); }
+    rendreReglages(); apresPoints(); note($('s-note'), 'Tout est effacé.');
+  });
+}
+function simuler(actif) {
+  S.reglages.simulation = actif; sauver();
+  if (actif) { if (R.sim) R.sim.auto = false; else demarrerSim(false); rendreAvis(); }
+  else { if (R.sim) arreterSim(); demarrerGPS(); }
+  rendreReglages();
+}
+
+/* ---------- Navigation et démarrage ---------- */
+function aller(v) {
+  S.vue = v;
+  for (const n of ['terrain', 'points', 'reglages']) $('vue-' + n).hidden = n !== v;
+  document.querySelectorAll('.onglets button').forEach(b => { if (b.dataset.vue === v) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  if (v === 'terrain') requestAnimationFrame(dessiner);
+  sauver();
+}
+function tic() {
+  if (R.sim) pasSim();
+  else if (R.fix && R.etat === 'actif' && Date.now() - R.fix.t > 15000) { R.etat = 'perdu'; rendreEtat(); }
+  if (R.moy && !R.moy.fin) { if (Date.now() - R.moy.t0 >= R.moy.duree) R.finirMoyenne(); else rendreMoyenne(); }
+  majAge();
+}
+function demarrer(d) {
+  S = adopter((d && d.S) || charger());
+  for (const s of [$('p-fuseau'), $('r-fuseau')]) {
+    s.append(el('option', { value: s.id === 'r-fuseau' ? 'auto' : '', text: s.id === 'r-fuseau' ? 'Automatique, selon la position' : 'Choisir le fuseau' }));
+    for (let z = 2; z <= 10; z++) { const m = 49.5 + 3 * z; s.append(el('option', { value: String(z), text: 'Fuseau ' + z + ' (méridien ' + Math.floor(m) + '° ' + (m % 1 ? '30' : '00') + '′ O)' })); }
+  }
+  rendreReglages(); rendreListe();
+  for (const k of CHAMPS) { const n = $(k), v = S.brouillon[k]; if (v == null) continue; if (n.type === 'checkbox') n.checked = !!v; else n.value = v; }
+  majMethode(); fuseauParDefaut();
+  document.addEventListener('input', e => { const t = e.target; if (t && CHAMPS.includes(t.id)) { S.brouillon[t.id] = t.type === 'checkbox' ? t.checked : t.value; sauver(); } }, true);
+  document.addEventListener('change', e => { const t = e.target; if (t && CHAMPS.includes(t.id)) { S.brouillon[t.id] = t.type === 'checkbox' ? t.checked : t.value; sauver(); } }, true);
+  $('cible').addEventListener('change', e => { S.cible = e.target.value; sauver(); rendreTerrain(); });
+  document.querySelectorAll('.onglets button').forEach(b => b.addEventListener('click', () => aller(b.dataset.vue)));
+  brancherPlan(); brancherMoyenne(); brancherPoints(); brancherReglages();
+  aller(S.vue); rendreEtat(); rendreAvis(); rendreTerrain(); rendreMoyenne();
+  if (S.reglages.simulation) demarrerSim(false);
+  else { if (dansClaude) demarrerSim(true); demarrerGPS(); }
+  setInterval(tic, 1000);
+  if (!dansClaude && /^https?:$/.test(location.protocol)) {
+    document.head.append(el('link', { rel: 'manifest', href: 'manifest.json' }));
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+}
+const chaud = window.claude && window.claude.hot;
+if (chaud && typeof chaud.snapshot === 'function') chaud.snapshot(() => ({ S }));
+if (chaud && typeof chaud.ready === 'function') chaud.ready(demarrer); else demarrer((chaud && chaud.data) || {});
+})();
+</script>
+</body>
+</html>
